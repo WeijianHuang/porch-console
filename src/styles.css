@@ -2871,6 +2871,9 @@ textarea {
   gap: 10px;
   min-height: 26px;
 }
+.home-queue-members.is-compact {
+  gap: 8px;
+}
 /* One staff member = one compact tile. The executor state picks the tone from
    the same table as the legend; the duty row keeps the on/off fact explicit. */
 .home-staff-cell {
@@ -2885,6 +2888,13 @@ textarea {
   border-left: 3px solid var(--staff-accent);
   border-radius: var(--radius-md);
   background: var(--staff-bg);
+}
+/* Value-only view trades labels for density: narrower tiles, tighter padding
+   and smaller type, while keeping the same tone table and field order. */
+.home-staff-cell.is-compact {
+  flex-basis: 148px;
+  gap: 4px;
+  padding: 6px 8px;
 }
 .home-staff-top {
   display: flex;
@@ -2907,6 +2917,13 @@ textarea {
   padding: 1px 6px;
   font-size: 10px;
 }
+.home-staff-cell.is-compact .home-staff-top strong {
+  font-size: 11px;
+}
+.home-staff-cell.is-compact .home-state-chip {
+  padding: 0 5px;
+  font-size: 9px;
+}
 .home-staff-rows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2923,6 +2940,12 @@ textarea {
 .home-staff-rows.is-value-only > span {
   color: var(--ink-700);
   font-weight: 600;
+}
+.home-staff-cell.is-compact .home-staff-rows {
+  gap: 2px 6px;
+}
+.home-staff-cell.is-compact .home-staff-rows > span {
+  font-size: 10px;
 }
 .home-staff-rows b {
   color: var(--ink-700);

@@ -177,7 +177,7 @@ export default function HomePage() {
                       查看队列
                     </Button>
                   </header>
-                  <div className="home-queue-members">
+                  <div className={`home-queue-members${valueOnly ? ' is-compact' : ''}`}>
                     {detailQuery?.isPending ? (
                       <span className="home-queue-empty">成员加载中…</span>
                     ) : detailQuery?.isError ? (
@@ -192,7 +192,7 @@ export default function HomePage() {
                           const tone = stateToneOf(summary?.state ?? (dutyOn ? 'available' : 'off_duty'))
                           return (
                             <article
-                              className="home-staff-cell"
+                              className={`home-staff-cell${valueOnly ? ' is-compact' : ''}`}
                               data-duty={dutyOn ? 'on' : 'off'}
                               data-state={tone.state}
                               data-tone={tone.tone}
