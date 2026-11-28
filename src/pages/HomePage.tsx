@@ -163,7 +163,9 @@ export default function HomePage() {
                               title={`位次 ${member.position} · ${dutyOn ? '在岗' : '离岗'}`}
                             >
                               <div className="home-staff-top">
-                                <strong title={member.display_name}>{member.display_name}</strong>
+                                <strong title={summary?.category?.name || undefined}>
+                                  {summary?.category?.name?.trim() || '—'}
+                                </strong>
                                 <span className={`pill ${dutyOn ? 'on' : 'off'}`}>
                                   {dutyOn ? '在岗' : '离岗'}
                                 </span>
