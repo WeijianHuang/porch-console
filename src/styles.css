@@ -2917,12 +2917,23 @@ textarea {
   padding: 1px 6px;
   font-size: 10px;
 }
+/* Alias is the primary label in the dense value view: larger, heavier and
+   separated from the values, while the tone chip stays small and secondary. */
+.home-staff-cell.is-compact .home-staff-top {
+  gap: 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line-soft);
+}
 .home-staff-cell.is-compact .home-staff-top strong {
-  font-size: 11px;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-900);
+  letter-spacing: 0.02em;
 }
 .home-staff-cell.is-compact .home-state-chip {
-  padding: 0 5px;
-  font-size: 9px;
+  padding: 0 4px;
+  font-size: 8px;
 }
 .home-staff-rows {
   display: grid;
