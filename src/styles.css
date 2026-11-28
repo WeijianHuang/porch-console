@@ -2893,8 +2893,8 @@ textarea {
    and smaller type, while keeping the same tone table and field order. */
 .home-staff-cell.is-compact {
   flex-basis: 148px;
-  gap: 4px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 5px 8px;
 }
 .home-staff-top {
   display: flex;
@@ -2921,19 +2921,20 @@ textarea {
    separated from the values, while the tone chip stays small and secondary. */
 .home-staff-cell.is-compact .home-staff-top {
   gap: 4px;
-  padding-bottom: 3px;
+  padding-bottom: 2px;
   border-bottom: 1px solid var(--line-soft);
 }
 .home-staff-cell.is-compact .home-staff-top strong {
   flex: 1;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--ink-900);
   letter-spacing: 0.02em;
 }
+/* The tile background and accent already encode the state; the text chip is
+   redundant in the dense view. Hover title still names the exact state. */
 .home-staff-cell.is-compact .home-state-chip {
-  padding: 0 4px;
-  font-size: 8px;
+  display: none;
 }
 .home-staff-rows {
   display: grid;
