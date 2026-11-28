@@ -2740,6 +2740,47 @@ textarea {
    wrapping inside each band (old-style dispatch layout). Rooms stay a wrapping
    grid so a shop with many rooms never needs horizontal scrolling.
    ========================================================================== */
+.home-queue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  min-width: 0;
+  text-align: right;
+}
+.home-duty-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.home-duty-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-600);
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* Swatch mirrors .home-staff-cell so the legend names the exact tones used
+   by the cards instead of introducing a second colour vocabulary. */
+.home-duty-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--forest-500);
+  border-radius: 3px;
+  background: var(--mint-50);
+}
+.home-duty-legend-item[data-duty='off'] .home-duty-legend-swatch {
+  border-left-color: #b8c2bc;
+  background: #f7f8f7;
+}
 .home-queue-grid {
   display: flex;
   flex-direction: column;

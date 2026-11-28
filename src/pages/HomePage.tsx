@@ -114,7 +114,19 @@ export default function HomePage() {
       <Card className="panel">
         <div className="panel-head">
           <h2>调度看板队列</h2>
-          <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人；颜色区分在岗状态</span>
+          <div className="home-queue-meta">
+            <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人</span>
+            <div className="home-duty-legend" role="group" aria-label="人员格颜色说明">
+              <span className="home-duty-legend-item" data-duty="on">
+                <span className="home-duty-legend-swatch" aria-hidden="true" />
+                在岗（可调度）
+              </span>
+              <span className="home-duty-legend-item" data-duty="off">
+                <span className="home-duty-legend-swatch" aria-hidden="true" />
+                离岗
+              </span>
+            </div>
+          </div>
         </div>
         {queueViews.length === 0 ? (
           <EmptyHint>该门店还没有队列，可先到「队列看板」新建</EmptyHint>
