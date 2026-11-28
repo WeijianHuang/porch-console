@@ -2917,8 +2917,9 @@ textarea {
   padding: 1px 6px;
   font-size: 10px;
 }
-.home-room-badge {
+.home-remaining-badge {
   flex: none;
+  min-width: 34px;
   max-width: 52px;
   overflow: hidden;
   padding: 1px 5px;
@@ -2930,6 +2931,7 @@ textarea {
   font-size: 10px;
   font-weight: 600;
   line-height: 1.4;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

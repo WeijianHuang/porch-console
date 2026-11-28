@@ -190,6 +190,11 @@ export default function HomePage() {
                           const summary = staffById.get(member.public_id)
                           const dutyOn = (summary?.duty_status ?? member.duty_status) === 'on'
                           const tone = stateToneOf(summary?.state ?? (dutyOn ? 'available' : 'off_duty'))
+                          const remaining = remainingLabel(summary?.service_remaining_minutes)
+                          const room = summary?.current_room
+                          const roomTitle = room
+                            ? `${room.name} · ${floorLabel(room.floor)}`
+                            : '当前无在途房间'
                           return (
                             <article
                               className={`home-staff-cell${valueOnly ? ' is-compact' : ''}`}
@@ -205,12 +210,10 @@ export default function HomePage() {
                                 </strong>
                                 {valueOnly ? (
                                   <span
-                                    className="home-room-badge"
-                                    title={summary?.current_room
-                                      ? `${summary.current_room.name} · ${floorLabel(summary.current_room.floor)}`
-                                      : '当前无在途房间'}
+                                    className="home-remaining-badge"
+                                    title="服务剩余时间由订单域提供，当前暂无在途服务计时"
                                   >
-                                    {summary?.current_room?.code || '—'}
+                                    {remaining}
                                   </span>
                                 ) : (
                                   <span className="home-state-chip" data-tone={tone.tone}>
@@ -230,12 +233,21 @@ export default function HomePage() {
                                   value={summary?.shift_template?.name || '未分配'}
                                   valueOnly={valueOnly}
                                 />
-                                <StaffField
-                                  label="剩余"
-                                  value={remainingLabel(summary?.service_remaining_minutes)}
-                                  valueOnly={valueOnly}
-                                  title="服务剩余时间由订单域提供，当前暂无在途服务计时"
-                                />
+                                {valueOnly ? (
+                                  <StaffField
+                                    label="房间"
+                                    value={room?.code || '—'}
+                                    valueOnly
+                                    title={roomTitle}
+                                  />
+                                ) : (
+                                  <StaffField
+                                    label="剩余"
+                                    value={remaining}
+                                    valueOnly={false}
+                                    title="服务剩余时间由订单域提供，当前暂无在途服务计时"
+                                  />
+                                )}
                               </div>
                             </article>
                           )
