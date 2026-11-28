@@ -17,6 +17,7 @@ import PageHeader from '../components/PageHeader'
 import OrderEntryModal from '../components/OrderEntryModal'
 import { EmptyHint, ErrorState, PageLoading } from '../components/RequestState'
 import { sortQueueViews } from '../shop/queueSort'
+import { STAFF_STATE_TONES, stateToneOf } from '../shop/staffStatus'
 import { floorLabel, groupByFloor } from '../shop/roomGroup'
 import { hasPermission, useAuthStore } from '../stores/authStore'
 import { useShopStore } from '../stores/shopStore'
@@ -115,16 +116,13 @@ export default function HomePage() {
         <div className="panel-head">
           <h2>调度看板队列</h2>
           <div className="home-queue-meta">
-            <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人</span>
-            <div className="home-duty-legend" role="group" aria-label="人员格颜色说明">
-              <span className="home-duty-legend-item" data-duty="on">
-                <span className="home-duty-legend-swatch" aria-hidden="true" />
-                在岗（可调度）
-              </span>
-              <span className="home-duty-legend-item" data-duty="off">
-                <span className="home-duty-legend-swatch" aria-hidden="true" />
-                离岗
-              </span>
+            <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人；颜色对应下方状态</span>
+            <div className="home-state-legend" role="group" aria-label="人员状态颜色说明">
+              {STAFF_STATE_TONES.map((entry) => (
+                <span className="home-state-chip" data-tone={entry.tone} key={entry.state}>
+                  {entry.label}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -167,19 +165,22 @@ export default function HomePage() {
                         {visible.map((member) => {
                           const summary = staffById.get(member.public_id)
                           const dutyOn = (summary?.duty_status ?? member.duty_status) === 'on'
+                          const tone = stateToneOf(summary?.state ?? (dutyOn ? 'available' : 'off_duty'))
                           return (
                             <article
                               className="home-staff-cell"
                               data-duty={dutyOn ? 'on' : 'off'}
+                              data-state={tone.state}
+                              data-tone={tone.tone}
                               key={member.public_id}
-                              title={`位次 ${member.position} · ${dutyOn ? '在岗' : '离岗'}`}
+                              title={`位次 ${member.position} · ${tone.label} · ${dutyOn ? '在岗' : '离岗'}`}
                             >
                               <div className="home-staff-top">
                                 <strong title={summary?.category?.name || undefined}>
                                   {summary?.category?.name?.trim() || '—'}
                                 </strong>
-                                <span className={`pill ${dutyOn ? 'on' : 'off'}`}>
-                                  {dutyOn ? '在岗' : '离岗'}
+                                <span className="home-state-chip" data-tone={tone.tone}>
+                                  {tone.label}
                                 </span>
                               </div>
                               <div className="home-staff-rows">
@@ -191,6 +192,7 @@ export default function HomePage() {
                                 <span title="服务剩余时间由订单域提供，当前暂无在途服务计时">
                                   剩余 <b>{remainingLabel(summary?.service_remaining_minutes)}</b>
                                 </span>
+                                <span>在岗状态 <b>{dutyOn ? '在岗' : '离岗'}</b></span>
                               </div>
                             </article>
                           )

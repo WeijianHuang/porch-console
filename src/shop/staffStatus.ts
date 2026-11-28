@@ -29,6 +29,38 @@ export const STAFF_BUCKETS: StaffBucketMeta[] = [
   { key: 'off', label: '下班 / 停用', states: ['off_duty', 'disabled'] },
 ]
 
+/**
+ * The home dispatch legend names every executor state, not just the coarse
+ * bucket. Labels stay generic so the public console never carries industry
+ * jargon; `tone` is the CSS suffix shared by the legend chips and staff cells.
+ */
+export interface StaffStateTone {
+  state: string
+  label: string
+  tone: string
+}
+
+export const STAFF_STATE_TONES: StaffStateTone[] = [
+  { state: 'available', label: '可调度', tone: 'available' },
+  { state: 'standby', label: '排队中', tone: 'queued' },
+  { state: 'time_reserved', label: '时段保留', tone: 'reserved' },
+  { state: 'disabled', label: '停用', tone: 'disabled' },
+  { state: 'designated_occupied', label: '指定中', tone: 'designated' },
+  { state: 'cross_group_support', label: '跨组支援', tone: 'support' },
+  { state: 'overtime', label: '加班中', tone: 'overtime' },
+  { state: 'executing', label: '服务中', tone: 'serving' },
+  { state: 'off_duty', label: '下班', tone: 'off' },
+  { state: 'leave', label: '请假', tone: 'leave' },
+  { state: 'pinned', label: '置顶排队', tone: 'pinned' },
+]
+
+const TONE_BY_STATE = new Map(STAFF_STATE_TONES.map((entry) => [entry.state, entry]))
+
+/** Unknown states fall back to the neutral off-duty tone. */
+export function stateToneOf(state: string | undefined): StaffStateTone {
+  return TONE_BY_STATE.get(state ?? '') ?? TONE_BY_STATE.get('off_duty')!
+}
+
 const BUCKET_BY_STATE = new Map<string, StaffBucket>()
 for (const bucket of STAFF_BUCKETS) {
   for (const state of bucket.states) BUCKET_BY_STATE.set(state, bucket.key)

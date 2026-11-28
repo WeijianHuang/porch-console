@@ -2740,8 +2740,13 @@ textarea {
    wrapping inside each band (old-style dispatch layout). Rooms stay a wrapping
    grid so a shop with many rooms never needs horizontal scrolling.
    ========================================================================== */
+.panel-head > h2:first-child {
+  flex: none;
+  white-space: nowrap;
+}
 .home-queue-meta {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
@@ -2749,37 +2754,56 @@ textarea {
   min-width: 0;
   text-align: right;
 }
-.home-duty-legend {
-  display: inline-flex;
+.home-state-legend {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 3px 9px;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  background: var(--surface);
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
 }
-.home-duty-legend-item {
+/* One tone table drives both the legend chips and the staff cells, so the
+   colour naming never drifts out of sync with what the cards actually show. */
+.home-state-chip,
+.home-staff-cell {
+  --tone-bg: #d9dddc;
+  --tone-ink: #37423c;
+  --tone-accent: #8c9690;
+}
+.home-state-chip[data-tone='available'],
+.home-staff-cell[data-tone='available'] { --tone-bg: #a9e2b8; --tone-ink: #1f5133; --tone-accent: #3f9e68; }
+.home-state-chip[data-tone='queued'],
+.home-staff-cell[data-tone='queued'] { --tone-bg: #f7d98a; --tone-ink: #6b4d12; --tone-accent: #d19b28; }
+.home-state-chip[data-tone='reserved'],
+.home-staff-cell[data-tone='reserved'] { --tone-bg: #cbbcdb; --tone-ink: #4a3a5e; --tone-accent: #8f79a8; }
+.home-state-chip[data-tone='disabled'],
+.home-staff-cell[data-tone='disabled'] { --tone-bg: #6b6f73; --tone-ink: #fff; --tone-accent: #4f5356; }
+.home-state-chip[data-tone='designated'],
+.home-staff-cell[data-tone='designated'] { --tone-bg: #ee8a70; --tone-ink: #5f2116; --tone-accent: #c65c42; }
+.home-state-chip[data-tone='support'],
+.home-staff-cell[data-tone='support'] { --tone-bg: #8fc7ef; --tone-ink: #1a4d73; --tone-accent: #4f96c8; }
+.home-state-chip[data-tone='overtime'],
+.home-staff-cell[data-tone='overtime'] { --tone-bg: #a4766f; --tone-ink: #fff5f2; --tone-accent: #7e5049; }
+.home-state-chip[data-tone='serving'],
+.home-staff-cell[data-tone='serving'] { --tone-bg: #b57ad6; --tone-ink: #3d1d57; --tone-accent: #8f55b3; }
+.home-state-chip[data-tone='off'],
+.home-staff-cell[data-tone='off'] { --tone-bg: #d9dddc; --tone-ink: #37423c; --tone-accent: #8c9690; }
+.home-state-chip[data-tone='leave'],
+.home-staff-cell[data-tone='leave'] { --tone-bg: #a9c9eb; --tone-ink: #21456a; --tone-accent: #6a96c6; }
+.home-state-chip[data-tone='pinned'],
+.home-staff-cell[data-tone='pinned'] { --tone-bg: #7b6bb5; --tone-ink: #fff; --tone-accent: #5d4e96; }
+.home-state-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--ink-600);
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
   font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-}
-/* Swatch mirrors .home-staff-cell so the legend names the exact tones used
-   by the cards instead of introducing a second colour vocabulary. */
-.home-duty-legend-swatch {
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--forest-500);
-  border-radius: 3px;
-  background: var(--mint-50);
-}
-.home-duty-legend-item[data-duty='off'] .home-duty-legend-swatch {
-  border-left-color: #b8c2bc;
-  background: #f7f8f7;
 }
 .home-queue-grid {
   display: flex;
@@ -2834,11 +2858,11 @@ textarea {
   gap: 8px;
   min-height: 26px;
 }
-/* One staff member = one compact tile. Duty status drives both the accent
-   strip and the pill, so the on/off split stays readable without a legend. */
+/* One staff member = one compact tile. The executor state picks the tone from
+   the same table as the legend; the duty row keeps the on/off fact explicit. */
 .home-staff-cell {
-  --staff-accent: var(--forest-500);
-  --staff-bg: var(--mint-50);
+  --staff-accent: var(--tone-accent);
+  --staff-bg: var(--tone-bg);
   display: flex;
   flex: 0 0 176px;
   flex-direction: column;
@@ -2848,10 +2872,6 @@ textarea {
   border-left: 3px solid var(--staff-accent);
   border-radius: var(--radius-md);
   background: var(--staff-bg);
-}
-.home-staff-cell[data-duty='off'] {
-  --staff-accent: #b8c2bc;
-  --staff-bg: #f7f8f7;
 }
 .home-staff-top {
   display: flex;
@@ -2869,10 +2889,10 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.home-staff-top .pill {
+.home-staff-top .home-state-chip {
   flex: none;
-  padding: 1px 8px;
-  font-size: 11px;
+  padding: 1px 6px;
+  font-size: 10px;
 }
 .home-staff-rows {
   display: grid;
