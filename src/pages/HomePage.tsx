@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { CalendarOutlined, DashboardOutlined } from '@ant-design/icons'
-import { Button, Card, Space } from 'antd'
+import { Button, Card, Space, Switch } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { queryKeys } from '../api/keys'
 import { queuesApi, staffApi } from '../api/queues'
@@ -34,6 +34,19 @@ function remainingLabel(minutes: number | null | undefined): string {
   return minutes == null ? '—' : `${minutes} 分钟`
 }
 
+/** Value-only mode strips the field labels but keeps every value and tooltip. */
+function StaffField({ label, value, valueOnly, title }: {
+  label: string
+  value: string
+  valueOnly: boolean
+  title?: string
+}) {
+  if (valueOnly) return <span title={title}>{value}</span>
+  return <span title={title}>{label} <b>{value}</b></span>
+}
+
+const VALUE_ONLY_KEY = 'porch-home-queue-value-only'
+
 export default function HomePage() {
   const navigate = useNavigate()
   const shopId = useShopStore((state) => state.currentShopId)
@@ -41,6 +54,13 @@ export default function HomePage() {
   const canWriteOrder = hasPermission(permissions, 'order.write')
   const [entryRoom, setEntryRoom] = useState<Room | null>(null)
   const [entryOpen, setEntryOpen] = useState(false)
+  const [valueOnly, setValueOnly] = useState(
+    () => localStorage.getItem(VALUE_ONLY_KEY) === '1',
+  )
+  const toggleValueOnly = (checked: boolean) => {
+    setValueOnly(checked)
+    localStorage.setItem(VALUE_ONLY_KEY, checked ? '1' : '0')
+  }
 
   const openEntry = (room: Room) => {
     setEntryRoom(room)
@@ -116,6 +136,10 @@ export default function HomePage() {
         <div className="panel-head">
           <h2>调度看板队列</h2>
           <div className="home-queue-meta">
+            <label className="home-value-toggle">
+              <Switch size="small" checked={valueOnly} onChange={toggleValueOnly} aria-label="卡片仅显示值" />
+              仅显示值
+            </label>
             <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人；颜色对应下方状态</span>
             <div className="home-state-legend" role="group" aria-label="人员状态颜色说明">
               {STAFF_STATE_TONES.map((entry) => (
@@ -176,23 +200,31 @@ export default function HomePage() {
                               title={`位次 ${member.position} · ${tone.label} · ${dutyOn ? '在岗' : '离岗'}`}
                             >
                               <div className="home-staff-top">
-                                <strong title={summary?.category?.name || undefined}>
-                                  {summary?.category?.name?.trim() || '—'}
+                                <strong title={summary?.alias || undefined}>
+                                  {summary?.alias?.trim() || '—'}
                                 </strong>
                                 <span className="home-state-chip" data-tone={tone.tone}>
                                   {tone.label}
                                 </span>
                               </div>
-                              <div className="home-staff-rows">
-                                <span title={summary?.alias || undefined}>
-                                  别名 <b>{summary?.alias?.trim() || '—'}</b>
-                                </span>
-                                <span>编码 <b>{summary?.code || '—'}</b></span>
-                                <span>班次 <b>{summary?.shift_template?.name || '未分配'}</b></span>
-                                <span title="服务剩余时间由订单域提供，当前暂无在途服务计时">
-                                  剩余 <b>{remainingLabel(summary?.service_remaining_minutes)}</b>
-                                </span>
-                                <span>在岗状态 <b>{dutyOn ? '在岗' : '离岗'}</b></span>
+                              <div className={`home-staff-rows${valueOnly ? ' is-value-only' : ''}`}>
+                                <StaffField
+                                  label="分类"
+                                  value={summary?.category?.name?.trim() || '—'}
+                                  valueOnly={valueOnly}
+                                />
+                                <StaffField label="编码" value={summary?.code || '—'} valueOnly={valueOnly} />
+                                <StaffField
+                                  label="班次"
+                                  value={summary?.shift_template?.name || '未分配'}
+                                  valueOnly={valueOnly}
+                                />
+                                <StaffField
+                                  label="剩余"
+                                  value={remainingLabel(summary?.service_remaining_minutes)}
+                                  valueOnly={valueOnly}
+                                  title="服务剩余时间由订单域提供，当前暂无在途服务计时"
+                                />
                               </div>
                             </article>
                           )

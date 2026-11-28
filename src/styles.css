@@ -583,6 +583,9 @@ textarea {
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
+.page > .panel + .panel {
+  margin-top: 16px;
+}
 
 /* Cards carry their own body padding (`.panel > .ant-card-body`); plain
    <section>/<div> panels must supply it here, otherwise content sits flush
@@ -2754,6 +2757,16 @@ textarea {
   min-width: 0;
   text-align: right;
 }
+.home-value-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-600);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
 .home-state-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2808,7 +2821,7 @@ textarea {
 .home-queue-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .home-queue-card {
   display: flex;
@@ -2855,7 +2868,7 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   min-height: 26px;
 }
 /* One staff member = one compact tile. The executor state picks the tone from
@@ -2864,10 +2877,10 @@ textarea {
   --staff-accent: var(--tone-accent);
   --staff-bg: var(--tone-bg);
   display: flex;
-  flex: 0 0 176px;
+  flex: 0 0 184px;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--staff-accent);
   border-radius: var(--radius-md);
@@ -2897,7 +2910,7 @@ textarea {
 .home-staff-rows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 8px;
+  gap: 4px 10px;
 }
 .home-staff-rows > span {
   min-width: 0;
@@ -2906,6 +2919,10 @@ textarea {
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.home-staff-rows.is-value-only > span {
+  color: var(--ink-700);
+  font-weight: 600;
 }
 .home-staff-rows b {
   color: var(--ink-700);
@@ -2923,16 +2940,16 @@ textarea {
 .home-room-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 .home-room-card {
   display: flex;
   flex: 1 1 176px;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 150px;
   max-width: 230px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
