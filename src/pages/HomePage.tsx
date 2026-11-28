@@ -6,10 +6,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import {
-  ApartmentOutlined, CalendarOutlined, CheckCircleOutlined,
-  DashboardOutlined, TeamOutlined,
-} from '@ant-design/icons'
+import { CalendarOutlined, DashboardOutlined } from '@ant-design/icons'
 import { Button, Card, Space } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { queryKeys } from '../api/keys'
@@ -96,10 +93,6 @@ export default function HomePage() {
     return <ErrorState error={queuesQuery.error} onRetry={() => void queuesQuery.refetch()} />
   }
 
-  const members = detailQueries.flatMap((query) => query.data?.data.staff ?? [])
-  const onDuty = members.filter((member) => member.duty_status === 'on').length
-  const activeRooms = rooms.filter((room) => room.status === 'active').length
-
   return (
     <div className="page">
       <PageHeader
@@ -118,41 +111,10 @@ export default function HomePage() {
         }
       />
 
-      <div className="stat-strip">
-        <div className="stat-tile">
-          <span className="stat-icon"><CalendarOutlined /></span>
-          <div className="stat-text">
-            <div className="stat-label">队列数量</div>
-            <div className="stat-value">{queueViews.length}</div>
-          </div>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-icon slate"><TeamOutlined /></span>
-          <div className="stat-text">
-            <div className="stat-label">在列人次</div>
-            <div className="stat-value">{members.length}</div>
-          </div>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-icon"><CheckCircleOutlined /></span>
-          <div className="stat-text">
-            <div className="stat-label">在岗</div>
-            <div className="stat-value">{onDuty}</div>
-          </div>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-icon amber"><ApartmentOutlined /></span>
-          <div className="stat-text">
-            <div className="stat-label">房间（启用）</div>
-            <div className="stat-value">{activeRooms} / {rooms.length}</div>
-          </div>
-        </div>
-      </div>
-
       <Card className="panel">
         <div className="panel-head">
           <h2>调度看板队列</h2>
-          <span className="muted">按序号排列，人员按位次竖向展示，最多显示 {MEMBER_PREVIEW} 人；颜色区分在岗状态</span>
+          <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人；颜色区分在岗状态</span>
         </div>
         {queueViews.length === 0 ? (
           <EmptyHint>该门店还没有队列，可先到「队列看板」新建</EmptyHint>
@@ -173,9 +135,13 @@ export default function HomePage() {
                   <header className="home-queue-head">
                     <span className="queue-seq">{queue.seq}</span>
                     <strong title={queue.name}>{queue.name}</strong>
+                    <span className="home-queue-count">{queue.staff_count} 人在列</span>
                     <span className={`pill ${queue.status === 'active' ? 'on' : 'off'}`}>
                       {queue.status === 'active' ? '启用' : '停用'}
                     </span>
+                    <Button type="link" size="small" onClick={() => navigate('/queues')}>
+                      查看队列
+                    </Button>
                   </header>
                   <div className="home-queue-members">
                     {detailQuery?.isPending ? (
@@ -221,12 +187,6 @@ export default function HomePage() {
                       </>
                     )}
                   </div>
-                  <footer className="home-queue-foot">
-                    <span className="queue-lane-count">{queue.staff_count} 人在列</span>
-                    <Button type="link" size="small" onClick={() => navigate('/queues')}>
-                      查看队列
-                    </Button>
-                  </footer>
                 </section>
               )
             })}
