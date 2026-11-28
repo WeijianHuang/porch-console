@@ -334,6 +334,8 @@ export interface StaffSummary extends Staff {
   queues: StaffQueueRef[]
   id_card: CardRef | null
   service_remaining_minutes: number | null
+  /** ADR-0028: room of the latest unsettled order this staff executes. */
+  current_room?: OrderRoomRef | null
   /** ADR-0023: qualified service catalog item public_ids. */
   service_item_ids: string[]
 }

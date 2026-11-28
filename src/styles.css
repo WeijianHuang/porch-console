@@ -2917,6 +2917,22 @@ textarea {
   padding: 1px 6px;
   font-size: 10px;
 }
+.home-room-badge {
+  flex: none;
+  max-width: 52px;
+  overflow: hidden;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-700);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Alias is the primary label in the dense value view: larger, heavier and
    separated from the values, while the tone chip stays small and secondary. */
 .home-staff-cell.is-compact .home-staff-top {

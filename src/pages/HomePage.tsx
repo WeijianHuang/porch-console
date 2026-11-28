@@ -203,9 +203,20 @@ export default function HomePage() {
                                 <strong title={summary?.alias || undefined}>
                                   {summary?.alias?.trim() || '—'}
                                 </strong>
-                                <span className="home-state-chip" data-tone={tone.tone}>
-                                  {tone.label}
-                                </span>
+                                {valueOnly ? (
+                                  <span
+                                    className="home-room-badge"
+                                    title={summary?.current_room
+                                      ? `${summary.current_room.name} · ${floorLabel(summary.current_room.floor)}`
+                                      : '当前无在途房间'}
+                                  >
+                                    {summary?.current_room?.code || '—'}
+                                  </span>
+                                ) : (
+                                  <span className="home-state-chip" data-tone={tone.tone}>
+                                    {tone.label}
+                                  </span>
+                                )}
                               </div>
                               <div className={`home-staff-rows${valueOnly ? ' is-value-only' : ''}`}>
                                 <StaffField
