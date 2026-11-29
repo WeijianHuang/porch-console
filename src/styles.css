@@ -2915,11 +2915,6 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.home-staff-top .home-state-chip {
-  flex: none;
-  padding: 1px 6px;
-  font-size: 10px;
-}
 .home-remaining-badge {
   flex: none;
   min-width: 34px;
@@ -2939,7 +2934,7 @@ textarea {
   white-space: nowrap;
 }
 /* Alias is the primary label in the dense value view: larger, heavier and
-   separated from the values, while the tone chip stays small and secondary. */
+   separated from the values. Both views share the same content structure. */
 .home-staff-cell.is-compact .home-staff-top {
   gap: 4px;
   padding-bottom: 2px;
@@ -2951,11 +2946,6 @@ textarea {
   font-weight: 700;
   color: var(--ink-900);
   letter-spacing: 0.02em;
-}
-/* The tile background and accent already encode the state; the text chip is
-   redundant in the dense view. Hover title still names the exact state. */
-.home-staff-cell.is-compact .home-state-chip {
-  display: none;
 }
 .home-staff-rows {
   display: grid;

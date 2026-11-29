@@ -208,18 +208,12 @@ export default function HomePage() {
                                 <strong title={summary?.alias || undefined}>
                                   {summary?.alias?.trim() || '—'}
                                 </strong>
-                                {valueOnly ? (
-                                  <span
-                                    className="home-remaining-badge"
-                                    title="服务剩余时间由订单域提供，当前暂无在途服务计时"
-                                  >
-                                    {remaining}
-                                  </span>
-                                ) : (
-                                  <span className="home-state-chip" data-tone={tone.tone}>
-                                    {tone.label}
-                                  </span>
-                                )}
+                                <span
+                                  className="home-remaining-badge"
+                                  title="服务剩余时间由订单域提供，当前暂无在途服务计时"
+                                >
+                                  {remaining}
+                                </span>
                               </div>
                               <div className={`home-staff-rows${valueOnly ? ' is-value-only' : ''}`}>
                                 <StaffField
@@ -233,21 +227,12 @@ export default function HomePage() {
                                   value={summary?.shift_template?.name || '未分配'}
                                   valueOnly={valueOnly}
                                 />
-                                {valueOnly ? (
-                                  <StaffField
-                                    label="房间"
-                                    value={room?.code || '—'}
-                                    valueOnly
-                                    title={roomTitle}
-                                  />
-                                ) : (
-                                  <StaffField
-                                    label="剩余"
-                                    value={remaining}
-                                    valueOnly={false}
-                                    title="服务剩余时间由订单域提供，当前暂无在途服务计时"
-                                  />
-                                )}
+                                <StaffField
+                                  label="房间"
+                                  value={room?.code || '—'}
+                                  valueOnly={valueOnly}
+                                  title={roomTitle}
+                                />
                               </div>
                             </article>
                           )
