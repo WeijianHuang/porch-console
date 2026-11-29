@@ -2822,6 +2822,9 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  /* Keep the state legend in the panel head visually separate from the
+     first queue card; the legend used to sit flush against its border. */
+  margin-top: 12px;
 }
 .home-queue-card {
   display: flex;
