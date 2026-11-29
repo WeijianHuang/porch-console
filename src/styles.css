@@ -2870,12 +2870,33 @@ textarea {
 .home-queue-members {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   align-items: flex-start;
   gap: 10px;
   min-height: 26px;
+  /* Two rows are always visible; the rest scrolls inside the queue card
+     instead of being clipped behind a "+N" counter. */
+  max-height: 184px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
 .home-queue-members.is-compact {
   gap: 8px;
+  max-height: 166px;
+}
+.home-queue-members::-webkit-scrollbar {
+  width: 8px;
+}
+.home-queue-members::-webkit-scrollbar-track {
+  background: transparent;
+}
+.home-queue-members::-webkit-scrollbar-thumb {
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: #b9c7bf;
 }
 /* One staff member = one compact tile. The executor state picks the tone from
    the same table as the legend; the duty row keeps the on/off fact explicit. */
@@ -2978,11 +2999,6 @@ textarea {
   color: var(--ink-500);
   font-size: 12px;
 }
-.home-queue-empty.is-more {
-  align-self: center;
-  padding: 6px 0;
-}
-
 .home-room-grid {
   display: flex;
   flex-wrap: wrap;

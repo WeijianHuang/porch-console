@@ -22,9 +22,6 @@ import { floorLabel, groupByFloor } from '../shop/roomGroup'
 import { hasPermission, useAuthStore } from '../stores/authStore'
 import { useShopStore } from '../stores/shopStore'
 
-/** How many staff cells fit in a queue card before the rest collapse into "+N". */
-const MEMBER_PREVIEW = 6
-
 /**
  * ADR-0017 still reserves the remaining-minutes field: no live service start
  * exists yet, so never turn null into a number. A plain dash is the honest
@@ -140,7 +137,7 @@ export default function HomePage() {
               <Switch size="small" checked={valueOnly} onChange={toggleValueOnly} aria-label="卡片仅显示值" />
               仅显示值
             </label>
-            <span className="muted">队列按序号竖向分组，组内人员横向排列，最多显示 {MEMBER_PREVIEW} 人；颜色对应下方状态</span>
+            <span className="muted">队列按序号竖向分组，组内人员横向排列，最多两行，超出可滚动查看；颜色对应下方状态</span>
             <div className="home-state-legend" role="group" aria-label="人员状态颜色说明">
               {STAFF_STATE_TONES.map((entry) => (
                 <span className="home-state-chip" data-tone={entry.tone} key={entry.state}>
@@ -158,8 +155,6 @@ export default function HomePage() {
               const detailQuery = detailQueries[index]
               const lane = detailQuery?.data?.data
               const sorted = [...(lane?.staff ?? [])].sort((a, b) => a.position - b.position)
-              const visible = sorted.slice(0, MEMBER_PREVIEW)
-              const hidden = sorted.length - visible.length
               return (
                 <section
                   className="home-queue-card"
@@ -186,7 +181,7 @@ export default function HomePage() {
                       <span className="home-queue-empty">暂无服务人员</span>
                     ) : (
                       <>
-                        {visible.map((member) => {
+                        {sorted.map((member) => {
                           const summary = staffById.get(member.public_id)
                           const dutyOn = (summary?.duty_status ?? member.duty_status) === 'on'
                           const tone = stateToneOf(summary?.state ?? (dutyOn ? 'available' : 'off_duty'))
@@ -237,9 +232,6 @@ export default function HomePage() {
                             </article>
                           )
                         })}
-                        {hidden > 0 ? (
-                          <span className="home-queue-empty is-more">+{hidden} 人未显示</span>
-                        ) : null}
                       </>
                     )}
                   </div>
