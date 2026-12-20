@@ -206,6 +206,32 @@ export interface UpdateStaffCategoryRequest {
   version: number
 }
 
+/** ADR-0033: shop-scoped payment-channel dictionary row. Bookkeeping label
+ * only — no third-party account bound. Built-ins cannot be deleted or renamed
+ * at code level; disabled rows stay readable on historical payments. */
+export interface PaymentMethodConfig {
+  public_id: string
+  code: string
+  name: string
+  sort_order: number
+  status: 'active' | 'disabled'
+  builtin: boolean
+  version: number
+}
+
+export interface CreatePaymentMethodRequest {
+  code: string
+  name: string
+  sort_order?: number
+}
+
+export interface UpdatePaymentMethodRequest {
+  name?: string
+  sort_order?: number
+  status?: 'active' | 'disabled'
+  version: number
+}
+
 /** ADR-0025: reusable shift template; one per staff member, many staff per template. */
 export interface ShiftTemplateRef {
   public_id: string
@@ -406,13 +432,21 @@ export interface ReorderQueueStaffRequest {
 }
 
 /** Rooms and floors (porch-os ADR-0011 / design/11). Shop-scoped resources.
- * Floor is an integer scalar (-5..200), not an entity; no floor_id. */
+ * Floor is an integer scalar (-5..200), not an entity; no floor_id.
+ * ADR-0029 adds room_type (grouping), room_state (manual), pinned, and the
+ * read-time occupied projection (an unresolved order bound to the room). */
+export type RoomState = 'free' | 'reserved' | 'unassigned' | 'cleaning' | 'maintenance'
+
 export interface Room {
   public_id: string
   floor: number
   code: string
   name: string
   status: 'active' | 'inactive' | string
+  room_type: string
+  room_state: RoomState | string
+  pinned: boolean
+  occupied: boolean
   version: number
   created_at: string
   updated_at: string
@@ -422,6 +456,7 @@ export interface CreateRoomRequest {
   floor: number
   code: string
   name: string
+  room_type?: string
 }
 
 export interface UpdateRoomRequest {
@@ -429,6 +464,9 @@ export interface UpdateRoomRequest {
   code?: string
   name?: string
   status?: 'active' | 'inactive'
+  room_type?: string
+  room_state?: RoomState
+  pinned?: boolean
   version: number
 }
 
@@ -577,6 +615,14 @@ export interface OrderLine {
   staff_public_id?: string | null
   /** Historical name kept even after the staff row is deleted. */
   staff_name_snapshot?: string | null
+  /** Catalogue type of the line ('service' / 'product'), read-time join. */
+  item_type?: string
+  /** ADR-0032: service session. Duration is snapshotted for service lines only. */
+  duration_minutes?: number | null
+  service_started_at?: string | null
+  service_ended_at?: string | null
+  extra_count?: number
+  extra_minutes?: number
 }
 
 export interface Order {
@@ -602,6 +648,9 @@ export interface Order {
   room?: OrderRoomRef | null
   /** Current active membership's group; null when the order is standalone. */
   companion_group?: OrderCompanionGroupRef
+  /** Room popup only (ADR-0031): this order's card is also held by an unsettled
+   * order of another room in the same shop → show in the isolated group. */
+  card_cross_room?: boolean
 }
 
 /** Order-side card projection (ADR-0022 §1). */
@@ -631,9 +680,10 @@ export interface OrderCompanionGroupRef {
   status: 'open' | 'closed' | 'cancelled' | string
 }
 
-/** Payment channels allowed by the schema CHECK (`00010_orders.sql`): real
- * funds only. `balance` needs a member account and is not offered here. */
-export type PaymentMethod = 'cash' | 'card'
+/** ADR-0033: a payment channel code from the shop's `payment_methods`
+ * dictionary. Built-ins are `cash` / `card` / `balance`; shops may define more.
+ * `balance` needs a member account and is validated server-side. */
+export type PaymentMethod = string
 
 export interface PaymentEntry {
   method: PaymentMethod

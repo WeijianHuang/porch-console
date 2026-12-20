@@ -1408,6 +1408,28 @@ textarea {
   font-size: 11px;
 }
 
+/* ADR-0033: shop payment-method dictionary panel. */
+.pm-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pm-code-input { width: 190px; }
+.pm-name-input { width: 220px; }
+.pm-sort-input { width: 92px; }
+.pm-hint { margin: 2px 0 14px; font-size: 12px; line-height: 1.7; }
+.pm-table code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(47, 125, 91, 0.10);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.pm-inline-name.ant-input { width: 100%; max-width: 220px; }
+.pm-inline-sort.ant-input-number { width: 76px; }
+
 .json-editor .ant-input {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -3070,6 +3092,42 @@ textarea {
   outline: 2px solid var(--forest-500);
   outline-offset: 2px;
 }
+/* ADR-0030: per-card state dropdown. The trigger sits top-right; when a pin
+   badge is present it shifts left so the two never overlap. */
+.home-room-edit {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-500);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+.home-room-edit:hover:not(:disabled) {
+  background: var(--forest-100, rgba(0, 0, 0, 0.05));
+  color: var(--forest-700);
+}
+.home-room-edit:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.home-room-edit:focus-visible {
+  outline: 2px solid var(--forest-500);
+  outline-offset: 1px;
+}
+.home-room-card .home-room-edit ~ .home-room-pin {
+  right: 34px;
+}
 .home-room-action {
   position: absolute;
   right: 12px;
@@ -3087,6 +3145,169 @@ textarea {
 .home-room-note {
   color: var(--ink-500);
   font-size: 12px;
+}
+
+/* ADR-0029: room type groups, search toolbar, legend and the 8-state colour
+   table. One tone table drives both the legend chips and the cards so the
+   colour meaning never drifts. Priority: disabled > occupied > manual. */
+.home-room-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.home-room-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink-700);
+  font-size: 12px;
+  background: var(--room-bg, #a9e2b8);
+}
+.home-room-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.home-room-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.home-room-group-head strong { color: var(--ink-900); font-size: 14px; }
+
+.home-room-card,
+.home-room-legend-chip {
+  --room-bg: #a9e2b8;
+  --room-ink: #1f5133;
+  --room-accent: #3f9e68;
+}
+.home-room-card[data-state='free'],
+.home-room-legend-chip[data-tone='free'] { --room-bg: #a9e2b8; --room-ink: #1f5133; --room-accent: #3f9e68; }
+.home-room-card[data-state='reserved'],
+.home-room-legend-chip[data-tone='reserved'] { --room-bg: #cbbcdb; --room-ink: #4a3a5e; --room-accent: #8f79a8; }
+.home-room-card[data-state='unassigned'],
+.home-room-legend-chip[data-tone='unassigned'] { --room-bg: #ece7d8; --room-ink: #5e5334; --room-accent: #b9a86a; }
+.home-room-card[data-state='occupied'],
+.home-room-legend-chip[data-tone='occupied'] { --room-bg: #f6c177; --room-ink: #6b3f0c; --room-accent: #d1902f; }
+.home-room-card[data-state='cleaning'],
+.home-room-legend-chip[data-tone='cleaning'] { --room-bg: #ee8a70; --room-ink: #5f2116; --room-accent: #c65c42; }
+.home-room-card[data-state='maintenance'],
+.home-room-legend-chip[data-tone='maintenance'] { --room-bg: #8fc7ef; --room-ink: #1a4d73; --room-accent: #4f96c8; }
+.home-room-card[data-state='disabled'],
+.home-room-legend-chip[data-tone='disabled'] { --room-bg: #d9dddc; --room-ink: #5c6660; --room-accent: #8c9690; }
+.home-room-legend-chip[data-tone='pinned'] { --room-bg: #7b6bb5; --room-ink: #fff; --room-accent: #5d4e96; }
+
+.home-room-card[data-state] {
+  background: var(--room-bg);
+  border-color: var(--room-accent);
+}
+.home-room-card[data-state] .home-room-name,
+.home-room-card[data-state] .home-room-state-pill { color: var(--room-ink); }
+.home-room-card[data-state] .home-room-code {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--room-ink);
+}
+.home-room-card[data-state] .home-room-floor,
+.home-room-card[data-state] .home-room-note { color: var(--room-ink); opacity: 0.82; }
+.home-room-state-pill {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 600;
+}
+.home-room-card[data-state='disabled'] { opacity: 0.62; }
+.home-room-card.is-pinned { outline: 2px solid #7b6bb5; outline-offset: -2px; }
+
+/* ADR-0031: card groups embedded in the order-entry page (single room entry). */
+.room-order-groups-panel {
+  margin-top: 8px; padding-top: 12px;
+  border-top: 1px dashed var(--line, #e5e7eb);
+}
+.room-order-groups-panel .panel-head { margin-bottom: 8px; }
+.room-order-groups-panel h4 { margin: 0; }
+.room-order-hint { margin: 4px 0; font-size: 12px; }
+
+/* ADR-0031: room order popup — card-grouped checkboxes + merged line view. */
+.room-order-merge { display: flex; flex-direction: column; gap: 12px; max-height: 34vh; overflow-y: auto; }
+.room-order-select-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line, #e5e7eb);
+}
+.room-order-card-section { display: flex; flex-direction: column; gap: 8px; }
+.room-order-section-title { font-weight: 600; font-size: 13px; color: var(--ink-900, #111827); }
+.room-order-card-section.is-foreign .room-order-section-title { color: #b45309; }
+.room-order-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.room-order-card-section.is-foreign .room-order-picker {
+  padding: 8px; border: 1px dashed #f0b26b; border-radius: 8px; background: #fffbeb;
+}
+.room-order-pick-item {
+  display: flex !important; align-items: flex-start; gap: 6px;
+  min-width: 140px; padding: 6px 10px; border: 1px solid var(--line, #e5e7eb);
+  border-radius: 8px; background: var(--surface, #fff);
+}
+.room-order-pick-item.is-checked { border-color: #7b6bb5; background: rgba(123, 107, 181, 0.06); }
+.room-order-pick-item.is-foreign.is-checked { border-color: #d98841; background: #fff4e5; }
+.room-order-pick-item > span:last-child { flex: 1; min-width: 0; }
+.room-order-pick-body { display: flex; flex-direction: column; min-width: 0; }
+.room-order-card-name { font-weight: 600; color: var(--ink-900, #111827); }
+.room-order-card-code { font-weight: 400; font-size: 12px; }
+.room-order-sub { margin-top: 2px; font-size: 12px; }
+.room-order-line-card { color: #5b4fa0; font-weight: 600; }
+
+/* ADR-0031: existing-order lines live in the order-entry detail table. */
+.entry-lines-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.entry-lines-title .muted { font-size: 12px; }
+.entry-lines-table .entry-line-existing > td { background: #faf9fe; }
+.entry-line-source { display: flex; flex-direction: column; min-width: 0; }
+.entry-line-order-no { font-size: 11px; }
+.entry-line-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.entry-line-item-name {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* ADR-0032: the service session reads as a second line under the item name. */
+.entry-line-service { font-size: 11px; line-height: 1.45; color: var(--ink-600, #4b5563); }
+.entry-line-service.is-not_started { color: #8a5c00; }
+.entry-line-service.is-in_service { color: #235b93; font-weight: 600; }
+.entry-line-service.is-ended { color: #5d7066; }
+.entry-line-actions { display: flex; flex-wrap: wrap; align-items: center; }
+.entry-line-actions .ant-btn-link { height: 22px; padding: 0 4px; font-size: 12px; }
+.entry-line-hint { padding-left: 4px; font-size: 11px; }
+/* Staff cell in the detail table opens the queue-only picker (not a select). */
+.entry-staff-pick.ant-btn {
+  height: 24px;
+  max-width: 100%;
+  padding: 0 8px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-note-below { margin: 14px 0 0; }
+.home-room-pin {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #7b6bb5;
+  color: #fff;
+  font-size: 11px;
+}
+.home-room-card[data-state='free'] .home-room-action,
+.home-room-card[data-state='reserved'] .home-room-action,
+.home-room-card[data-state='unassigned'] .home-room-action,
+.home-room-card[data-state='maintenance'] .home-room-action { color: var(--room-ink); }
+
+@media (max-width: 720px) {
+  .home-room-toolbar { justify-content: flex-start; }
+  .home-state-legend { justify-content: flex-start; }
 }
 
 /* Order entry modal (ADR-0006): room/card context, cart, estimate. */
@@ -3177,6 +3398,68 @@ textarea {
   font-size: 20px;
   font-weight: 650;
 }
+
+/* ADR-0033: rounding input + combined-payment settlement. */
+.entry-pay-block {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+.entry-pay-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.entry-pay-block-head strong { font-size: 13px; }
+.entry-pay-block-head .muted { font-size: 12px; }
+.entry-rounding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+.entry-rounding-field { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.entry-rounding-note { font-size: 12px; }
+.entry-rounding-error { color: #c0392b; font-size: 12px; }
+.entry-pay-methods-head,
+.entry-pay-method-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entry-pay-methods-head {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-600);
+  font-size: 12px;
+  font-weight: 600;
+}
+.entry-pay-method-row { padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.entry-pay-method-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+.entry-pay-method-label strong { font-size: 13px; }
+.entry-pay-method-label .muted { font-size: 11px; }
+.entry-pay-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+.entry-pay-summary.is-ok { background: var(--mint-100); color: var(--forest-700); }
+.entry-pay-summary.is-pending { background: #fff6e6; color: #8a5c00; }
+.entry-pay-summary strong { font-size: 16px; }
+.entry-pay-diff { margin-left: auto; font-weight: 600; }
 
 /* ADR-0024: assisted service picker */
 .picker-toolbar {

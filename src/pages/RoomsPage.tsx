@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ApartmentOutlined, CheckCircleOutlined, PlusOutlined, PoweroffOutlined,
 } from '@ant-design/icons'
-import { Button, Card, Form, InputNumber, Input, Modal, Space, Tooltip, message } from 'antd'
+import { Button, Card, Form, InputNumber, Input, Modal, Select, Space, Switch, Tooltip, message } from 'antd'
 import { queryKeys } from '../api/keys'
 import { roomsApi } from '../api/rooms'
 import type { CreateRoomRequest, Room, UpdateRoomRequest } from '../api/types'
@@ -17,6 +17,22 @@ interface RoomForm {
   floor: number
   code: string
   name: string
+  room_type: string
+  room_state: string
+  pinned: boolean
+}
+
+const ROOM_STATE_OPTIONS = [
+  { value: 'free', label: '空闲' },
+  { value: 'reserved', label: '预约' },
+  { value: 'unassigned', label: '未安排' },
+  { value: 'cleaning', label: '待清理' },
+  { value: 'maintenance', label: '维修中' },
+]
+
+const STATE_LABEL: Record<string, string> = {
+  free: '空闲', reserved: '预约', unassigned: '未安排',
+  cleaning: '待清理', maintenance: '维修中',
 }
 
 export default function RoomsPage() {
@@ -76,13 +92,16 @@ export default function RoomsPage() {
   const openCreate = () => {
     setEditing(null)
     form.resetFields()
-    form.setFieldsValue({ floor: 1 })
+    form.setFieldsValue({ floor: 1, room_state: 'free', pinned: false })
     setOpen(true)
   }
 
   const openEdit = (room: Room) => {
     setEditing(room)
-    form.setFieldsValue({ floor: room.floor, code: room.code, name: room.name })
+    form.setFieldsValue({
+      floor: room.floor, code: room.code, name: room.name,
+      room_type: room.room_type, room_state: room.room_state, pinned: room.pinned,
+    })
     setOpen(true)
   }
 
@@ -93,6 +112,7 @@ export default function RoomsPage() {
       save.mutate({ body: values })
     }
   }
+
 
   if (!shopId) return <EmptyHint>请先选择一个门店</EmptyHint>
   if (roomsQuery.isPending) return <PageLoading />
@@ -109,7 +129,7 @@ export default function RoomsPage() {
       <PageHeader
         eyebrow="Workspace / Rooms"
         title="房间管理"
-        description="按楼层分区维护本店房间；楼层为数字（负数表示地下），房间号在门店内唯一。"
+        description="按楼层分区维护本店房间；可设置房间类型、人工状态与置顶。订单占用为实时投影，不在此维护。"
         actions={
           <Space>
             {canWrite ? (
@@ -174,6 +194,10 @@ export default function RoomsPage() {
                       <span className={`pill ${room.status === 'active' ? 'on' : 'off'}`}>
                         {room.status === 'active' ? '启用' : '停用'}
                       </span>
+                      {room.room_type ? <span className="pill">{room.room_type}</span> : null}
+                      <span className="pill">{STATE_LABEL[room.room_state] ?? room.room_state}</span>
+                      {room.pinned ? <span className="pill on">置顶</span> : null}
+                      {room.occupied ? <span className="pill on">使用中</span> : null}
                     </div>
                     {canWrite ? (
                       <div className="entity-card-foot">
@@ -254,6 +278,19 @@ export default function RoomsPage() {
             ]}
           >
             <Input maxLength={60} placeholder="例如：标准间 A" />
+          </Form.Item>
+          <Form.Item
+            name="room_type"
+            label="房间类型"
+            extra="用于首页分组，例如：沐足房、按摩房；留空则归入未分组"
+          >
+            <Input maxLength={40} placeholder="例如：沐足房" />
+          </Form.Item>
+          <Form.Item name="room_state" label="人工状态" extra="订单占用为实时投影，无需在此设置「使用中」">
+            <Select options={ROOM_STATE_OPTIONS} placeholder="选择状态" />
+          </Form.Item>
+          <Form.Item name="pinned" label="置顶" valuePropName="checked" extra="置顶仅影响首页强调，不改变状态">
+            <Switch />
           </Form.Item>
         </Form>
       </Modal>

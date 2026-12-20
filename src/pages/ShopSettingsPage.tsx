@@ -9,6 +9,7 @@ import { queryKeys } from '../api/keys'
 import { shopsApi } from '../api/shops'
 import type { ShopSettings, UpdateShopRequest } from '../api/types'
 import PageHeader from '../components/PageHeader'
+import PaymentMethodsPanel from '../components/PaymentMethodsPanel'
 import { ErrorState, PageLoading } from '../components/RequestState'
 import { hasPermission, useAuthStore } from '../stores/authStore'
 import { useShopStore } from '../stores/shopStore'
@@ -170,6 +171,19 @@ export default function ShopSettingsPage() {
             </Button>
           </Space>
         </Form>
+      </Card>
+
+      <Card className="panel">
+        <div className="form-section">
+          <div className="form-section-head">
+            <span className="form-section-index">3</span>
+            <div>
+              <h3>收款方式</h3>
+              <p>维护开单收款可用的渠道；内置方式不可删改编码，自定义方式仅作记账标签、不对接第三方。</p>
+            </div>
+          </div>
+          <PaymentMethodsPanel shopId={shopId} canWrite={canWrite} />
+        </div>
       </Card>
     </div>
   )

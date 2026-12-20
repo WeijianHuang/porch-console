@@ -28,3 +28,17 @@ export function sumAmounts(values: string[]): string {
     .reduce((total, value) => total.plus(new Decimal(value)), new Decimal(0))
     .toFixed(2)
 }
+
+/** Fixed-point subtraction clamped at zero, for the payable-after-rounding
+ * figure (ADR-0033). A rounding larger than the subtotal can never produce a
+ * negative payable. */
+export function subtractAmount(minuend: string, subtrahend: string): string {
+  const result = new Decimal(minuend).minus(new Decimal(subtrahend))
+  return (result.isNegative() ? new Decimal(0) : result).toFixed(2)
+}
+
+/** Compare two decimal strings for exact equality (combined-payment total vs
+ * payable). Never use JS `===` on money strings from different computations. */
+export function amountsEqual(a: string, b: string): boolean {
+  return new Decimal(a).equals(new Decimal(b))
+}

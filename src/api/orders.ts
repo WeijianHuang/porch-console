@@ -40,6 +40,12 @@ export const ordersApi = {
   },
   get: (shopId: string, orderId: string) =>
     api.get<ApiEnvelope<Order>>(`${base(shopId)}/orders/${encodeURIComponent(orderId)}`, { shopId }),
+  /** Room popup projection (ADR-0031): this room's unsettled orders, each with
+   * its lines. Needs order.read; an empty/unknown room yields an empty list. */
+  listByRoom: (shopId: string, roomId: string) =>
+    api.get<ApiList<Order>>(
+      `${base(shopId)}/rooms/${encodeURIComponent(roomId)}/orders`, { shopId },
+    ),
   /** Creates a draft order. Card and room may be attached in the same request
    * so the common case costs one round-trip (ADR-0022 §1). */
   create: (shopId: string, body: CreateOrderRequest = {}) =>
@@ -64,6 +70,24 @@ export const ordersApi = {
     api.delete<ApiEnvelope<Order>>(
       `${base(shopId)}/orders/${encodeURIComponent(orderId)}/lines?line_no=${lineNo}`,
       { shopId },
+    ),
+  /** ADR-0032: per-line service session. start moves the line's executor to
+   * "服务中", end releases it back to "可调度"; extend adds one more run of the
+   * same service (amount + unit price, duration + snapshotted minutes). */
+  startLineService: (shopId: string, orderId: string, lineNo: number) =>
+    api.post<ApiEnvelope<Order>>(
+      `${base(shopId)}/orders/${encodeURIComponent(orderId)}/lines/${lineNo}/service/start`,
+      {}, { shopId },
+    ),
+  endLineService: (shopId: string, orderId: string, lineNo: number) =>
+    api.post<ApiEnvelope<Order>>(
+      `${base(shopId)}/orders/${encodeURIComponent(orderId)}/lines/${lineNo}/service/end`,
+      {}, { shopId },
+    ),
+  extendLineService: (shopId: string, orderId: string, lineNo: number) =>
+    api.post<ApiEnvelope<Order>>(
+      `${base(shopId)}/orders/${encodeURIComponent(orderId)}/lines/${lineNo}/service/extend`,
+      {}, { shopId },
     ),
   /** draft/open → pending_payment. Rejects with 422 when the card or room is
    * missing; the total must match the server's own line sum exactly. */

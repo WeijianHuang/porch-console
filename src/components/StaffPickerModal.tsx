@@ -22,13 +22,27 @@ interface StaffPickerModalProps {
   items: CatalogItem[]
   onClose: () => void
   onAdd: (item: CatalogItem, staffPublicID: string) => void
+  /**
+   * 'add' (default): pick a person + a service, then add a line.
+   * 'pick': queue only — show the state chips / group tabs / people grid and
+   *         choose one person (used when reassigning an order line's staff).
+   */
+  mode?: 'add' | 'pick'
+  /** pick mode: only these staff public IDs may be chosen (qualification). */
+  allowedStaffIds?: string[]
+  /** pick mode: currently assigned person, highlighted when the modal opens. */
+  currentStaffId?: string | null
+  /** pick mode: fired with the chosen staff public ID. */
+  onPick?: (staffPublicID: string) => void
 }
 
 const ALL = '__all__'
 
 export default function StaffPickerModal({
   open, shopId, staff, items, onClose, onAdd,
+  mode = 'add', allowedStaffIds, currentStaffId, onPick,
 }: StaffPickerModalProps) {
+  const isPick = mode === 'pick'
   const [stateFilter, setStateFilter] = useState(ALL)
   const [categoryId, setCategoryId] = useState(ALL)
   const [actionFilter, setActionFilter] = useState(ALL)
@@ -52,8 +66,10 @@ export default function StaffPickerModal({
     setCategoryId(ALL)
     setActionFilter(ALL)
     setItemCategoryId(ALL)
-    setSelectedId(null)
-  }, [open])
+    // In pick mode preselect the person already assigned to the line so the
+    // operator can see who is currently on it.
+    setSelectedId(isPick ? (currentStaffId ?? null) : null)
+  }, [open, isPick, currentStaffId])
 
   const categories = useMemo(
     () => (categoryQ.data?.data ?? []).filter((c) => c.status === 'active'),
@@ -67,12 +83,13 @@ export default function StaffPickerModal({
   const visibleStaff = useMemo(
     () => staff.filter((person) => {
       if (person.status !== 'active') return false
+      if (isPick && allowedStaffIds && !allowedStaffIds.includes(person.public_id)) return false
       if (categoryId !== ALL && person.category?.public_id !== categoryId) return false
       if (stateFilter !== ALL && bucketOf(person.state) !== stateFilter) return false
       if (actionFilter !== ALL && person.state !== actionFilter) return false
       return true
     }),
-    [staff, categoryId, stateFilter, actionFilter],
+    [staff, categoryId, stateFilter, actionFilter, isPick, allowedStaffIds],
   )
 
   const staffOptions = useMemo(
@@ -141,7 +158,7 @@ export default function StaffPickerModal({
       title="选择服务员"
       open={open}
       onCancel={onClose}
-      width={1180}
+      width={isPick ? 820 : 1180}
       footer={<Button onClick={onClose}>取消</Button>}
       destroyOnHidden
       maskClosable={false}
@@ -178,7 +195,15 @@ export default function StaffPickerModal({
               key={person.public_id}
               type="button"
               className={`staff-picker-person is-${bucketOf(person.state)} ${selectedId === person.public_id ? 'is-selected' : ''}`}
-              onClick={() => setSelectedId(person.public_id)}
+              onClick={() => {
+                if (isPick) {
+                  // Queue-only mode: a click is the choice — hand it back and
+                  // let the caller close the modal after its mutation.
+                  onPick?.(person.public_id)
+                } else {
+                  setSelectedId(person.public_id)
+                }
+              }}
             >
               <strong>{person.display_name}</strong>
               <span>{person.code}</span>
@@ -189,6 +214,7 @@ export default function StaffPickerModal({
         </div>
       )}
 
+      {isPick ? null : (
       <div className="staff-picker-lower">
         <div className="staff-picker-action-tabs">
           <button
@@ -270,6 +296,7 @@ export default function StaffPickerModal({
           ]}
         />
       </div>
+      )}
     </Modal>
   )
 }

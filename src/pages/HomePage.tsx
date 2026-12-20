@@ -1,13 +1,14 @@
 /**
- * Home overview (frontend ADR-0005, amended by ADR-0006): the dispatch board's
- * queues and the shop's rooms. Everything is read-only except one entry point —
- * clicking an active room opens the order-entry modal, which then writes
- * through the ordinary order endpoints.
+ * Home overview (frontend ADR-0005, amended by ADR-0006 / ADR-0031): the
+ * dispatch board's queues and the shop's rooms. There is one room entry point —
+ * the order-entry page. Clicking a billable room opens it (form + card groups);
+ * a reader on an occupied room opens it in view mode. Nothing is priced on the
+ * client.
  */
 import { useMemo, useState } from 'react'
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { CalendarOutlined, DashboardOutlined } from '@ant-design/icons'
-import { Button, Card, Space, Switch } from 'antd'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CalendarOutlined, DashboardOutlined, MoreOutlined } from '@ant-design/icons'
+import { Button, Card, Dropdown, Input, message, Space, Switch } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { queryKeys } from '../api/keys'
 import { queuesApi, staffApi } from '../api/queues'
@@ -18,7 +19,12 @@ import OrderEntryModal from '../components/OrderEntryModal'
 import { EmptyHint, ErrorState, PageLoading } from '../components/RequestState'
 import { sortQueueViews } from '../shop/queueSort'
 import { STAFF_STATE_TONES, stateToneOf } from '../shop/staffStatus'
-import { floorLabel, groupByFloor } from '../shop/roomGroup'
+import { floorLabel, groupByType } from '../shop/roomGroup'
+import {
+  canEditRoomState, finalRoomState, MANUAL_ROOM_STATES,
+  ROOM_STATE_LEGEND, roomClickMode, roomStateLabel,
+} from '../shop/roomState'
+import type { ManualRoomState } from '../shop/roomState'
 import { hasPermission, useAuthStore } from '../stores/authStore'
 import { useShopStore } from '../stores/shopStore'
 
@@ -46,14 +52,18 @@ const VALUE_ONLY_KEY = 'porch-home-queue-value-only'
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const shopId = useShopStore((state) => state.currentShopId)
   const permissions = useAuthStore((state) => state.permissions)
   const canWriteOrder = hasPermission(permissions, 'order.write')
+  const canReadOrder = hasPermission(permissions, 'order.read')
+  const canWriteRoom = hasPermission(permissions, 'room.write')
   const [entryRoom, setEntryRoom] = useState<Room | null>(null)
   const [entryOpen, setEntryOpen] = useState(false)
   const [valueOnly, setValueOnly] = useState(
     () => localStorage.getItem(VALUE_ONLY_KEY) === '1',
   )
+  const [roomQuery, setRoomQuery] = useState('')
   const toggleValueOnly = (checked: boolean) => {
     setValueOnly(checked)
     localStorage.setItem(VALUE_ONLY_KEY, checked ? '1' : '0')
@@ -62,6 +72,13 @@ export default function HomePage() {
   const openEntry = (room: Room) => {
     setEntryRoom(room)
     setEntryOpen(true)
+  }
+
+  // ADR-0031 (amended): one entry point. Every clickable room opens the same
+  // order-entry page; existing orders appear there as card groups, so "view
+  // orders" and "open an order" are no longer two different popups.
+  const handleRoomClick = (room: Room) => {
+    openEntry(room)
   }
 
   const queuesQuery = useQuery({
@@ -82,6 +99,19 @@ export default function HomePage() {
     enabled: Boolean(shopId),
   })
 
+  // ADR-0030 §3: change a room's manual state straight from the card. The
+  // backend rejects occupied rooms with 409 ROOM_IN_USE; the UI disables the
+  // dropdown in that case, but this error branch covers a race with a settle.
+  const setState = useMutation({
+    mutationFn: ({ room, state }: { room: Room; state: ManualRoomState }) =>
+      roomsApi.update(shopId!, room.public_id, { room_state: state, version: room.version }),
+    onSuccess: () => {
+      message.success('房间状态已更新')
+      if (shopId) void queryClient.invalidateQueries({ queryKey: queryKeys.rooms(shopId) })
+    },
+    onError: (error) => message.error((error as Error).message || '状态修改失败'),
+  })
+
   const queueViews = useMemo(
     () => sortQueueViews(queuesQuery.data?.data ?? []),
     [queuesQuery.data],
@@ -100,10 +130,14 @@ export default function HomePage() {
     return map
   }, [staffQuery.data])
 
-  const rooms = useMemo(
-    () => groupByFloor(roomsQuery.data?.data ?? []).flatMap((group) => group.rooms),
-    [roomsQuery.data],
-  )
+  const allRooms = useMemo(() => roomsQuery.data?.data ?? [], [roomsQuery.data])
+  const filteredRooms = useMemo(() => {
+    const q = roomQuery.trim().toLowerCase()
+    if (!q) return allRooms
+    return allRooms.filter((room) =>
+      room.code.toLowerCase().includes(q) || room.name.toLowerCase().includes(q))
+  }, [allRooms, roomQuery])
+  const roomTypeGroups = useMemo(() => groupByType(filteredRooms), [filteredRooms])
 
   if (!shopId) return <EmptyHint>请先选择一个门店</EmptyHint>
   if (queuesQuery.isPending) return <PageLoading />
@@ -245,59 +279,122 @@ export default function HomePage() {
       <Card className="panel">
         <div className="panel-head">
           <h2>房间</h2>
-          <span className="muted">按楼层降序、房号升序排列，共 {rooms.length} 间</span>
+          <div className="home-room-toolbar">
+            <span className="muted">按类型分组 · 共 {allRooms.length} 间</span>
+            <Input
+              allowClear
+              size="small"
+              placeholder="房间号"
+              value={roomQuery}
+              onChange={(event) => setRoomQuery(event.target.value)}
+              style={{ width: 140 }}
+              aria-label="按房间号搜索"
+            />
+            <div className="home-state-legend" role="group" aria-label="房间状态颜色说明">
+              {ROOM_STATE_LEGEND.map((entry) => (
+                <span className="home-room-legend-chip" data-tone={entry.tone} key={entry.tone}>
+                  {entry.label}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
         {roomsQuery.isPending ? (
           <PageLoading />
         ) : roomsQuery.error ? (
           <ErrorState error={roomsQuery.error} onRetry={() => void roomsQuery.refetch()} />
-        ) : rooms.length === 0 ? (
+        ) : allRooms.length === 0 ? (
           <EmptyHint>该门店还没有房间，可先到「房间管理」新建</EmptyHint>
+        ) : roomTypeGroups.length === 0 ? (
+          <EmptyHint>没有匹配的房间</EmptyHint>
         ) : (
-          <div className="home-room-grid">
-            {rooms.map((room) => {
-              // Only an active room can be billed against (the backend rejects
-              // an inactive one with 409 ROOM_INACTIVE), so the card is inert
-              // instead of promising a modal that would fail on submit.
-              const bookable = canWriteOrder && room.status === 'active'
-              const hint = room.status !== 'active'
-                ? '房间已停用，不能开单'
-                : !canWriteOrder ? '没有开单权限' : ''
-              return (
-                <article
-                  className={[
-                    'home-room-card',
-                    room.status === 'active' ? '' : 'is-inactive',
-                    bookable ? 'is-clickable' : '',
-                  ].filter(Boolean).join(' ')}
-                  key={room.public_id}
-                  role={bookable ? 'button' : undefined}
-                  tabIndex={bookable ? 0 : undefined}
-                  aria-label={bookable ? `为房间 ${room.code} ${room.name} 开单` : undefined}
-                  onClick={bookable ? () => openEntry(room) : undefined}
-                  onKeyDown={bookable ? (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      openEntry(room)
-                    }
-                  } : undefined}
-                >
-                  <div className="home-room-name" title={room.name}>{room.name}</div>
-                  <div className="home-room-meta">
-                    <span className="home-room-code">{room.code}</span>
-                    <span className="home-room-floor">{floorLabel(room.floor)}</span>
-                    <span className={`pill ${room.status === 'active' ? 'on' : 'off'}`}>
-                      {room.status === 'active' ? '启用' : '停用'}
-                    </span>
-                  </div>
-                  {bookable ? (
-                    <span className="home-room-action">开单</span>
-                  ) : hint ? (
-                    <span className="home-room-note">{hint}</span>
-                  ) : null}
-                </article>
-              )
-            })}
+          <div className="home-room-groups">
+            {roomTypeGroups.map((group) => (
+              <section className="home-room-group" key={group.type} aria-label={`房间类型 ${group.label}`}>
+                <header className="home-room-group-head">
+                  <strong>{group.label}</strong>
+                  <span className="muted">空 {group.free}/{group.total}</span>
+                </header>
+                <div className="home-room-grid">
+                  {group.rooms.map((room) => {
+                    const state = finalRoomState(room)
+                    const clickMode = roomClickMode(room, canReadOrder, canWriteOrder)
+                    const clickable = clickMode !== 'none'
+                    const editable = canEditRoomState(room, canWriteRoom)
+                    const editDisabledHint = !canWriteRoom
+                      ? '没有房间维护权限'
+                      : room.occupied ? '使用中，不能改状态' : ''
+                    const hint = clickMode !== 'none' ? ''
+                      : room.status !== 'active' ? '房间已停用'
+                      : state === 'cleaning' ? '待清理，不能开单'
+                      : room.occupied ? '使用中 · 无权限查看订单'
+                      : !canReadOrder && !canWriteOrder ? '没有订单权限'
+                      : '没有开单权限'
+                    const clickHint = clickMode === 'view' ? '查看订单' : '开单 / 查看订单'
+                    return (
+                      <article
+                        className={[
+                          'home-room-card',
+                          `is-${state}`,
+                          room.pinned ? 'is-pinned' : '',
+                          clickable ? 'is-clickable' : '',
+                        ].filter(Boolean).join(' ')}
+                        data-state={state}
+                        key={room.public_id}
+                        role={clickable ? 'button' : undefined}
+                        tabIndex={clickable ? 0 : undefined}
+                        aria-label={`房间 ${room.code} ${room.name}，${roomStateLabel(state)}${room.pinned ? '，置顶' : ''}${clickable ? `，点击${clickHint}` : ''}`}
+                        onClick={clickable ? () => handleRoomClick(room) : undefined}
+                        onKeyDown={clickable ? (event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            handleRoomClick(room)
+                          }
+                        } : undefined}
+                      >
+                        <Dropdown
+                          trigger={['click']}
+                          disabled={!editable}
+                          menu={{
+                            items: MANUAL_ROOM_STATES.map((s) => ({
+                              key: s,
+                              label: roomStateLabel(s),
+                            })),
+                            selectedKeys: [room.room_state],
+                            onClick: ({ key }) =>
+                              setState.mutate({ room, state: key as ManualRoomState }),
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="home-room-edit"
+                            disabled={!editable}
+                            title={editable ? '修改房间状态' : editDisabledHint}
+                            aria-label={`修改房间 ${room.code} 状态${editable ? '' : `：${editDisabledHint}`}`}
+                            onClick={(event) => event.stopPropagation()}
+                            onKeyDown={(event) => event.stopPropagation()}
+                          >
+                            <MoreOutlined />
+                          </button>
+                        </Dropdown>
+                        {room.pinned ? <span className="home-room-pin">置顶</span> : null}
+                        <div className="home-room-name" title={room.name}>{room.name}</div>
+                        <div className="home-room-meta">
+                          <span className="home-room-code">{room.code}</span>
+                          <span className="home-room-floor">{floorLabel(room.floor)}</span>
+                          <span className="home-room-state-pill">{roomStateLabel(state)}</span>
+                        </div>
+                        {clickMode !== 'none' && !hint ? (
+                          <span className="home-room-action">{clickHint}</span>
+                        ) : hint ? (
+                          <span className="home-room-note">{hint}</span>
+                        ) : null}
+                      </article>
+                    )
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </Card>
